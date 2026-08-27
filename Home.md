@@ -63,6 +63,8 @@ API
 
 Этапы проекта и критерии первых двух milestones: [[Дорожная карта M0–M11|Roadmap]].
 
+Долговременные результаты: [[Архитектурные решения|Architecture-Decisions]] · [[Learning log|Learning-Log]].
+
 ## Где хранится информация
 
 - `README.md` содержит минимальную информацию для знакомства и локального запуска.
@@ -83,4 +85,4 @@ API
 6. Пройти Implementation Review и выполнить rework.
 7. Завершить milestone через Mentor Gate.
 
-Следующий шаг: [[M0 — Project Foundation|Roadmap#m0--project-foundation]].
+Следующий шаг: [[M0 — Project Foundation|Roadmap]].
