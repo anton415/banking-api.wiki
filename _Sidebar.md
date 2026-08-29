@@ -1,4 +1,4 @@
-## Social Media API
+## Banking API
 
 - [[Главная|Home]]
 - [[Учебный процесс|Learning-Process]]

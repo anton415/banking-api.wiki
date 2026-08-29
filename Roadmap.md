@@ -29,7 +29,7 @@ M0 не предназначен для проектирования бизне�
 
 Не следует добавлять бизнес-модель, authentication, очереди, кэш, сложную observability или deployment-инфраструктуру.
 
-Рабочая задача: [Issue #1](https://github.com/anton415/social-media-api/issues/1).
+Рабочая задача: [Issue #1](https://github.com/anton415/banking-api/issues/1).
 
 ### 2. Configure local PostgreSQL environment
 
@@ -46,7 +46,7 @@ M0 не предназначен для проектирования бизне�
 
 Конкретный инструмент выбирается по текущей потребности, а не потому, что он считается обязательным для production.
 
-Рабочая задача: [Issue #2](https://github.com/anton415/social-media-api/issues/2).
+Рабочая задача: [Issue #2](https://github.com/anton415/banking-api/issues/2).
 
 ### 3. Add basic integration test infrastructure
 
@@ -62,7 +62,7 @@ M0 не предназначен для проектирования бизне�
 
 Не нужно заранее строить сложный test framework для будущих сценариев.
 
-Рабочая задача: [Issue #3](https://github.com/anton415/social-media-api/issues/3).
+Рабочая задача: [Issue #3](https://github.com/anton415/banking-api/issues/3).
 
 ### 4. Document reproducible local setup
 
@@ -94,7 +94,7 @@ verify
 
 Полная учебная методика остаётся в Wiki, а не дублируется в `README.md` или папке `docs/`.
 
-Рабочая задача: [Issue #4](https://github.com/anton415/social-media-api/issues/4).
+Рабочая задача: [Issue #4](https://github.com/anton415/banking-api/issues/4).
 
 ### 5. M0 Mentor Gate — Project Foundation
 
@@ -112,7 +112,7 @@ verify
 
 Gate завершается одним из результатов: `passed`, целевой rework или дополнительная проверочная задача.
 
-Рабочая задача: [Issue #5](https://github.com/anton415/social-media-api/issues/5).
+Рабочая задача: [Issue #5](https://github.com/anton415/banking-api/issues/5).
 
 ### Outcome M0
 
@@ -126,62 +126,66 @@ Gate завершается одним из результатов: `passed`, ц
 
 Пройти первый полный учебный цикл от описания бизнес-процесса до работающего vertical slice и сценарных тестов.
 
-Начальный кодовый scope — отправка заявки в друзья `A → B`. Принятие и отклонение заявки используются как контекст жизненного цикла, но не реализуются «заодно», если scope не был явно изменён после Design Review.
+Начальный кодовый scope — немедленный внутренний перевод `Account A → Account B` в одной системе и одной валюте. FX, комиссии, overdraft, holds, scheduled и внешние переводы, limits и reversals не реализуются «заодно»: assumptions и out-of-scope фиксируются явно и могут быть пересмотрены после Design Review.
 
-### 1. Describe the Send Friend Request business process
+### 1. Describe the Internal Money Transfer business process
 
 До написания кода ученик описывает:
 
-- участников процесса;
+- инициатора и роли исходного и целевого счетов;
 - trigger;
 - preconditions;
-- ожидаемый успешный результат;
+- ожидаемый денежный результат;
 - границы процесса;
-- известные бизнес-ошибки;
-- внешне наблюдаемое поведение;
-- предположения и пока неизвестные требования.
+- внешне наблюдаемые отклонения;
+- duplicate, retry и timeout questions;
+- подтверждённые требования, временные assumptions и нерешённые product questions;
+- всё, что намеренно отложено до следующих milestones.
 
-Описание должно быть сформулировано в терминах бизнеса, а не Spring-классов, таблиц или аннотаций.
+Описание формулируется в терминах бизнеса, а не Spring-классов, таблиц, ledger, locking или аннотаций.
 
-Рабочая задача: [Issue #6](https://github.com/anton415/social-media-api/issues/6).
+Рабочая задача: [Issue #6](https://github.com/anton415/banking-api/issues/6).
 
-### 2. Identify states, invariants and edge cases
+### 2. Model states, invariants, edge cases, and failure hypotheses for Internal Money Transfer
 
-Ученик самостоятельно строит модель состояний и переходов Friend Request.
+Ученик самостоятельно строит модель процесса и не начинает с предположения, что ему обязательно нужен status enum.
 
 Нужно:
 
-- нарисовать или описать state transition model;
+- различить command outcome, business state, technical failure и клиентскую неопределённость после timeout;
+- обосновать, нужен ли transfer lifecycle;
 - перечислить допустимые и недопустимые переходы;
-- сформулировать бизнес-инварианты;
-- перечислить edge cases;
-- описать повторную отправку команды;
-- привести не менее трёх конкурентных сценариев;
-- перечислить возможные частичные сбои;
+- сформулировать инварианты amount, currency, precision и денежного эффекта;
+- полностью учесть before/after суммы без необъяснимого создания или потери денег;
+- разобрать same-account, account state, insufficient funds и unsupported input;
+- описать duplicate и retry после потерянного ответа;
+- привести не менее трёх failure/concurrency timelines, включая competing outgoing transfers и сбой между денежными эффектами;
 - отметить требования, которые пока остаются неоднозначными.
 
-Issue не должна начинаться с выбора locking, транзакционной аннотации или паттерна. Сначала фиксируется требуемое поведение.
+Issue не начинается с выбора ledger, locking, isolation, idempotency store, транзакционной аннотации или другого паттерна. Сначала фиксируется требуемое поведение и воспроизводимая проблема.
 
-Рабочая задача: [Issue #7](https://github.com/anton415/social-media-api/issues/7).
+Рабочая задача: [Issue #7](https://github.com/anton415/banking-api/issues/7).
 
-### 3. Design Friend Request REST API
+### 3. Design the Internal Money Transfer REST API
 
 API проектируется как внешний контракт бизнес-процесса.
 
 Нужно определить:
 
 - operation и resource semantics;
-- request и response;
-- источник identity или временное предположение о нём;
+- source/destination references, request и response;
+- публичное представление amount, currency и precision;
+- источник identity и временное предположение о праве распоряжаться source account;
 - validation boundary;
 - наблюдаемое поведение для каждого существенного сценария;
-- поведение при duplicate или retry;
+- поведение при duplicate, retry и потерянном ответе;
 - связь API-ошибок с бизнес-результатами;
+- гарантии, которые M1 API пока не даёт;
 - альтернативы и trade-offs.
 
-Security framework и окончательная error model не реализуются преждевременно: до M5 и M8 допустимо явно зафиксировать временные ограничения.
+Atomicity, safe retry, security framework и окончательная error model не обещаются преждевременно. Ограничения M1 связываются с M4, M5 и M8.
 
-Рабочая задача: [Issue #8](https://github.com/anton415/social-media-api/issues/8).
+Рабочая задача: [Issue #8](https://github.com/anton415/banking-api/issues/8).
 
 ### Design Review checkpoint
 
@@ -190,7 +194,7 @@ Security framework и окончательная error model не реализу
 Design Review проверяет:
 
 - понятно ли, какой бизнес-результат создаёт команда;
-- достаточно ли определены состояния и инварианты;
+- полностью ли учтён денежный эффект и достаточно ли определены состояния и инварианты;
 - согласован ли API с процессом;
 - выявлены ли критические edge cases;
 - не скрывает ли предлагаемый дизайн важную конкуренцию или частичный сбой;
@@ -198,7 +202,7 @@ Design Review проверяет:
 
 К реализации можно переходить после устранения критических пробелов. Design Review не требует заранее решить темы M2–M11.
 
-### 4. Implement Send Friend Request vertical slice
+### 4. Implement the Internal Money Transfer vertical slice
 
 Ученик пишет первую реализацию ключевой бизнес-логики.
 
@@ -206,30 +210,38 @@ Design Review проверяет:
 
 - запрос проходит минимальный end-to-end путь;
 - реализация соответствует согласованному процессу и API;
-- бизнес-правила можно связать с ранее записанными инвариантами;
+- в контролируемом последовательном M1-сценарии принятый перевод создаёт ровно согласованный денежный эффект;
+- отклонённый перевод не изменяет наблюдаемое денежное состояние;
+- представление денег не создаёт случайной потери precision;
+- бизнес-правила можно связать с ранее записанными примерами и инвариантами;
 - выбран самый простой достаточный способ хранения и организации кода;
+- таблица гарантий честно отделяет доказанное поведение от partial failure, concurrency, retry и security gaps;
 - временные решения явно признаются временными;
 - не реализуется функциональность соседних milestones;
 - core learning objective не передан AI целиком без собственной попытки ученика.
 
-Доменная модель и persistence этого этапа могут быть несовершенными. M2 и M3 должны иметь возможность обнаружить реальные причины для их изменения.
+Доменная модель и persistence этого этапа могут быть несовершенными. Ledger, locking, outbox и production security не вводятся без текущего доказательства необходимости; M2–M4 должны иметь возможность обнаружить реальные причины для изменения дизайна.
 
-Рабочая задача: [Issue #9](https://github.com/anton415/social-media-api/issues/9).
+Рабочая задача: [Issue #9](https://github.com/anton415/banking-api/issues/9).
 
-### 5. Add scenario tests for Send Friend Request
+### 5. Add scenario tests for Internal Money Transfer
 
 Сценарные тесты выводятся из анализа, а не из внутренней структуры классов.
 
 Результат:
 
-- happy path доказан тестом;
-- существенные отклонения и нарушения инвариантов из design issues отражены тестами;
+- happy path проверяет полный денежный эффект, а не только HTTP status;
+- отклонённые сценарии подтверждают отсутствие денежного изменения;
+- релевантные amount, precision, currency, same-account, account state и insufficient-funds cases отражены тестами;
+- conservation в согласованном no-fee/no-FX scope доказан на примерах;
+- duplicate/retry проверяется только в пределах обещаний M1 API;
 - тесты проверяют внешне наблюдаемое поведение;
 - каждый тест связан с конкретным риском или регрессией;
 - отсутствуют тесты, существующие только ради покрытия строк;
-- ученик может объяснить, какие ещё сценарии намеренно отложены.
+- concurrency, partial-failure и stronger-retry gaps явно отложены до M4, а не считаются решёнными;
+- ученик может объяснить, что каждый тест доказывает и чего он не доказывает.
 
-Рабочая задача: [Issue #10](https://github.com/anton415/social-media-api/issues/10).
+Рабочая задача: [Issue #10](https://github.com/anton415/banking-api/issues/10).
 
 ### Implementation Review checkpoint
 
@@ -249,18 +261,21 @@ Review классифицирует обязательные исправлен�
 
 Ученик должен уметь:
 
-- без кода объяснить процесс отправки заявки;
-- восстановить состояния, переходы и ключевые инварианты;
-- обосновать API-контракт;
+- без кода объяснить Internal Money Transfer и границы M1;
+- отделить требования, assumptions и product questions;
+- восстановить states/events, amount/currency rules и ключевые денежные инварианты;
+- провести численный пример и полностью учесть денежный эффект;
+- обосновать API-контракт и его временные promises/limitations;
 - связать тесты с требованиями и рисками;
 - объяснить существенные решения и альтернативы;
-- описать релевантные duplicate, concurrency и failure scenarios без преждевременного внедрения решения будущих этапов;
+- описать duplicate, retry-after-timeout, competing debits и partial-failure scenarios без преждевременного внедрения решения будущих этапов;
 - назвать слабости текущей реализации;
-- применить главный принцип к небольшой transfer-задаче из другого домена.
+- классифицировать слабости по M2–M9;
+- применить главный принцип к незнакомой задаче, например inventory reservation или seat booking, а не просто переименовать банковские сущности.
 
 Успешный gate означает, что ученик достиг как минимум `Reason` по основному результату M1. Если понимание находится на `Recognize` или `Implement`, создаётся целевой rework или дополнительная задача.
 
-Рабочая задача: [Issue #11](https://github.com/anton415/social-media-api/issues/11).
+Рабочая задача: [Issue #11](https://github.com/anton415/banking-api/issues/11).
 
 ### Outcome M1
 
@@ -274,16 +289,16 @@ Review классифицирует обязательные исправлен�
 
 | Milestone | Outcome |
 |---|---|
-| **M2 — Domain Model** | Бизнес-правила и ответственность находятся в обоснованных местах, а модель явно выражает важные состояния, переходы и инварианты. |
-| **M3 — Persistence** | Доменное состояние корректно сохраняется и восстанавливается, а критические ограничения защищены на подходящих границах хранения. |
-| **M4 — Transactions & Concurrency** | Бизнес-процессы сохраняют заявленные гарантии при конкурентном выполнении и частичных сбоях, а транзакционные границы обоснованы. |
-| **M5 — Error Model** | Ошибки являются стабильной и последовательной частью API-контракта и позволяют клиенту отличать существенные исходы операции. |
-| **M6 — Scenario Testing** | Критические бизнес-процессы доказаны сценарными тестами, охватывающими релевантные переходы, нарушения инвариантов и сбои. |
-| **M7 — Observability** | Поведение существенного запроса или процесса можно восстановить и объяснить по telemetry без догадок о внутреннем состоянии. |
-| **M8 — Security** | Authentication и authorization boundaries явно определены, а защищённые операции нельзя выполнить вне разрешённого контекста. |
-| **M9 — Async Processing** | Post-commit процессы сохраняют корректность при сбоях, повторах и дубликатах и не разрушают основной бизнес-результат. |
-| **M10 — Production Readiness** | Сервис можно воспроизводимо и предсказуемо эксплуатировать, а его готовность подтверждается проверяемыми operational guarantees. |
-| **M11 — Production Incident** | Ученик самостоятельно расследует искусственный production incident, находит root cause, исправляет его, добавляет защиту от повторения и оформляет postmortem. |
+| **M2 — Domain Model** | Денежные суммы, валюты, счета и переводы представлены недвусмысленно; ответственность за состояния и денежные инварианты находится в обоснованных местах, а произвольное изменение денежного состояния невозможно вне согласованного процесса. |
+| **M3 — Persistence** | Состояние счетов и результат перевода надёжно сохраняются и восстанавливаются; precision, currency, identity/uniqueness и критические ограничения защищены на подходящих границах, а историю можно обоснованно проверить или восстановить. |
+| **M4 — Transactions & Concurrency** | Debit и credit образуют атомарный денежный результат; конкурентные команды не нарушают правило доступных средств, а retry/duplicate не перемещает деньги повторно; транзакционные границы и isolation обоснованы. |
+| **M5 — Error Model** | API последовательно различает validation, insufficient funds, account state, conflict и неопределённый для клиента результат; контракт позволяет выбрать безопасное действие после ошибки или timeout. |
+| **M6 — Scenario Testing** | Сценарные тесты доказывают критические денежные гарантии: conservation в согласованном scope, atomicity, rollback, retry/idempotency и релевантное конкурентное поведение. |
+| **M7 — Observability** | Результат перевода можно восстановить по transfer/correlation identity, telemetry и audit evidence без догадок и без раскрытия чувствительных данных; граница observability и auditability объяснена. |
+| **M8 — Security** | Authentication и object-level authorization явно определены; инициатор не может списать средства с чужого или недоступного счёта или подменить identity, а sensitive data и secrets минимизированы и защищены. |
+| **M9 — Async Processing** | Производные post-commit процессы, например notification или projection, корректны при сбоях, задержках и дубликатах и не изменяют уже достигнутый денежный результат; consistency lag объясним. |
+| **M10 — Production Readiness** | Migrations, configuration, secrets, backup/restore, reconciliation, deployment/rollback, capacity и runbooks дают проверяемые operational guarantees для безопасной эксплуатации учебного сервиса. |
+| **M11 — Production Incident** | Ученик расследует искусственный incident, влияющий на денежную корректность или доступность: определяет blast radius, находит root cause, безопасно исправляет код или данные, добавляет защиту от повторения и оформляет postmortem. |
 
 ## Адаптация roadmap
 
