@@ -31,6 +31,8 @@ M0 не предназначен для проектирования бизне�
 
 Рабочая задача: [Issue #1](https://github.com/anton415/banking-api/issues/1).
 
+Заметка урока: [[M0.1 — Spring Boot baseline|M0-1-Initialize-Spring-Boot-Project]].
+
 ### 2. Configure local PostgreSQL environment
 
 Нужно обеспечить воспроизводимую локальную базу данных без привязки к конкретной машине разработчика.
