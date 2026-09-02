@@ -50,6 +50,8 @@ M0 не предназначен для проектирования бизне�
 
 Рабочая задача: [Issue #2](https://github.com/anton415/banking-api/issues/2).
 
+Заметка урока: [[M0.2 — Локальный PostgreSQL|M0-2-Configure-Local-PostgreSQL]].
+
 ### 3. Add basic integration test infrastructure
 
 Нужно создать минимальную основу для повторяемых интеграционных тестов.
